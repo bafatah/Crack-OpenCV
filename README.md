@@ -14,3 +14,4 @@ The goal of this project is to detect cracks in many image et calculate the area
 
 
 
+NB: You should your own folder named result where the detected images will be saved.
