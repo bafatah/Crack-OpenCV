@@ -4,7 +4,7 @@ Road crack detection and measurement is one of the most important challenges for
 Method:
 We collected our images from the crack detection challenge and train a model using CNN (Yolov5) to locate the crack position and crop the image. Subsequently, an image processing method was used to segment the crack. Finally, camera calibration was carried out to get the intrinsic and extrinsic 
 
-![](https://github.com/bafatah/Crack-detection-OpenCV/blob/main/images/00001.jpg)
+![](https://github.com/bafatah/Crack-detection-OpenCV/blob/main/example/picture1.jpg)
 
 *Overview of our method*
 
