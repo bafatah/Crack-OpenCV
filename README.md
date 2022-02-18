@@ -8,13 +8,23 @@ We collected our images from the crack detection challenge and train a model usi
 
 *Overview of our method*
 
+Crack Segmentation
+In this study, we used a threshold segmentation method to separate the crack and background to. During the process of crack propagation, the brightness in the location of the crack was darker than the background. Therefore, we set a grayscale value T to separate the crack and the background. Later we applied a cunny edge detection to efficiently contours the crack area. We remove the noise by ignoring the smaller contours. Finally, we applied a morphological gradient. 
 
 
-![](https://github.com/bafatah/Crack-detection-OpenCV/blob/main/result/00001_c.jpg)
+![](https://github.com/bafatah/Crack-detection-OpenCV/blob/main/example/Picture3.png)
 
 
-*detected image*
+*Segmentation method*
+Crack measurement:
 
+In order to calibrate our camera, we use a checkboard pattern. The first step is to capture multiple images at different orientation. In our case, we take 20 pictures by keeping fix on a table.We collect 9 point and pixel central point and find their real real-world correspondence.Once we provide a couple of world points and their pixel correspondence, we can then find the mapping of our camera image plane to the world image plane, which enables us to calculate the size of the image in cm.
+
+
+![](https://github.com/bafatah/Crack-detection-OpenCV/blob/main/example/Picture7.png)
+
+
+*Crack measurement*
 
 
 NB: You should your own folder named result where the detected images will be saved.
