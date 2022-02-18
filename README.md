@@ -1,9 +1,12 @@
 # Crack-detection-OpenCV
-The goal of this project is to detect cracks in many image et calculate the area and the lenghth of the crack.
+Road crack detection and measurement is one of the most important challenges for driving safety. Although the problem has been studied for a long time, few researchers have been investigating the crack real-world measurements. Here, we develop a deep learning method that detects the road crack then applies image processing techniques for the segmentation and real-world measurements. Our method demonstrates to be able to detect and measure the real-world area of the crack.
+
+Method:
+We collected our images from the crack detection challenge and train a model using CNN (Yolov5) to locate the crack position and crop the image. Subsequently, an image processing method was used to segment the crack. Finally, camera calibration was carried out to get the intrinsic and extrinsic 
 
 ![](https://github.com/bafatah/Crack-detection-OpenCV/blob/main/images/00001.jpg)
 
-*Original image*
+*Overview of our method*
 
 
 
