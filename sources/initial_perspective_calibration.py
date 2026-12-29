@@ -1,3 +1,6 @@
+"""Historical perspective experiment. Requires the original scene correspondences."""
+from pathlib import Path
+
 #https://docs.opencv.org/3.3.0/dc/dbb/tutorial_py_calibration.html
 
 import numpy as np
@@ -9,7 +12,7 @@ cameraXYZ=camera_realworldxyz.camera_realtimeXYZ()
 
 calculatefromCam=True
 
-imgdir="/home/pi/Desktop/Captures/"
+imgdir = str(Path("images").resolve()) + "/"
 
 writeValues=False
 
@@ -28,7 +31,7 @@ cx=newcam_mtx[0,2]
 cy=newcam_mtx[1,2]
 fx=newcam_mtx[0,0]
 print("cx: "+str(cx)+",cy "+str(cy)+",fx "+str(fx))
-im = cv2.imread('/Users/fatah/Documents/GitHub/CrackPython/real_image/test.png')
+im = cv2.imread(str(Path("camera_data2") / "reference.png"))
 cx= int(cx)
 cy=int(cy)
 cv2.circle(im,(cx,cy),5,(0,0,255),5)

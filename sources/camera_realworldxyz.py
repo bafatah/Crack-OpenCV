@@ -1,3 +1,6 @@
+"""Historical perspective experiment. Requires the original scene correspondences."""
+from pathlib import Path
+
 import numpy as np
 import cv2
 import image_recognition_singlecam
@@ -22,7 +25,7 @@ class camera_realtimeXYZ:
 
     def __init__(self):
 
-        imgdir="/Users/fatah/Documents/GitHub/CrackPython/real_image/"
+        imgdir = str(Path("images").resolve()) + "/"
         savedir="camera_data2/"
         self.imageRec=image_recognition_singlecam.image_recognition(False,False,imgdir,imgdir,False,True,False)
 
@@ -136,7 +139,7 @@ class camera_realtimeXYZ:
                        [691,497],
                        [900,508]], dtype=np.float32)
         
-        im = cv2.imread('/Users/fatah/Documents/GitHub/CrackPython/real_image/cropZ.jpg')
+        im = cv2.imread(str(Path("camera_data2") / "scene.jpg"))
         cameraXYZ=camera_realworldxyz.camera_realtimeXYZ()
         #M=cv2.moments(c)
         cx=cameraXYZ.newcam_mtx[0,2]

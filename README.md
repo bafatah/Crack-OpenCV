@@ -1,44 +1,69 @@
-# Crack-detection-OpenCV
-Road crack detection and measurement is one of the most important challenges for driving safety. Although the problem has been studied for a long time, few researchers have been investigating the crack real-world measurements. Here, we develop a deep learning method that detects the road crack then applies image processing techniques for the segmentation and real-world measurements. Our method demonstrates to be able to detect and measure the real-world area of the crack.
+# Road crack segmentation and measurement
 
-Method:
-We collected our images from the crack detection challenge and train a model using CNN (Yolov5) to locate the crack position and crop the image. Subsequently, an image processing method was used to segment the crack. Finally, camera calibration was carried out to get the intrinsic and extrinsic 
+**OpenCV · Python · Camera calibration**
 
-![](https://github.com/bafatah/Crack-detection-OpenCV/blob/main/example/Picture1.png)
+[Run the demo](#run-the-demo) · [Open the notebook](crack_detection.ipynb) · [Camera calibration](#camera-calibration) · [Original research](#original-research)
 
-*Overview of our method*
+A bounding box tells you where a crack is. How much pavement does it actually cover? This project turns a cropped road image into a binary mask, traces its boundaries and measures the area occupied by the crack.
 
-Crack Area Location Method 
+| Pavement crop | Segmentation mask | Detected boundaries |
+| :---: | :---: | :---: |
+| ![Vertical crack in pavement](images/00001.jpg) | ![Binary mask of the vertical crack](example/segmentation/00001.jpg.mask.png) | ![Vertical crack outlined in green](example/segmentation/00001.jpg.overlay.png) |
+| ![Horizontal crack in textured pavement](images/4.jpg) | ![Binary mask of the horizontal crack](example/segmentation/4.jpg.mask.png) | ![Horizontal crack outlined in green](example/segmentation/4.jpg.overlay.png) |
 
+In the first 227 × 227 crop, the mask covers **3,350 pixels**, or **6.50%** of the image. The second example shows how a textured background can introduce rough edges. These figures describe the masks. Measuring accuracy would require independently labelled reference masks.
 
-For detecting the location of crack yolov5 is used. Yolv5 is derived from YOLO algorithm
+## Run the demo
 
+Use Python 3.10–3.12 from the repository root. The demo runs on CPU without downloading model weights.
 
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python measure.py
+```
 
-![](https://github.com/bafatah/Crack-detection-OpenCV/blob/main/example/Picture0.png)
+On Windows, activate the environment with `.\.venv\Scripts\Activate.ps1` in PowerShell.
 
+The command processes all 10 [sample crops](images/) and saves a mask, a contour overlay and a shared `measurements.csv` report under `outputs/cracks/`. To inspect one image or run the tests, use the following commands.
 
-*Crack detection*
+```bash
+python measure.py images/00001.jpg --output outputs/example
+python -m unittest discover -s tests -v
+```
 
-Crack Segmentation:
+## How it works
 
-In this study, we used a threshold segmentation method to separate the crack and background to. During the process of crack propagation, the brightness in the location of the crack was darker than the background. Therefore, we set a grayscale value T to separate the crack and the background. Later we applied a cunny edge detection to efficiently contours the crack area. We remove the noise by ignoring the smaller contours. Finally, we applied a morphological gradient. 
+1. **Separate the crack from the road.** Otsu’s method selects a grayscale threshold for each crop. Dark pixels become candidate crack pixels.
+2. **Filter noise.** The [segmentation code](measure.py) removes connected regions smaller than 25 pixels. Adjust `--min-pixels` for different image resolutions.
+3. **Measure the mask.** Counting foreground pixels preserves holes and irregular shapes. Summing closed contours measures boundary perimeter, which differs from crack centreline length.
 
+| Input | Mask area (px²) | Crop coverage | Boundary (px) |
+| --- | ---: | ---: | ---: |
+| [00001.jpg](images/00001.jpg) | 3,350 | 6.50% | 697.03 |
+| [4.jpg](images/4.jpg) | 2,817 | 5.47% | 649.51 |
 
-![](https://github.com/bafatah/Crack-detection-OpenCV/blob/main/example/Picture3.png)
+Shadows, dark markings and seams can also pass the threshold. Inspect the overlay before using a measurement. A crop can exclude part of a longer crack.
 
+## Camera calibration
 
-*Segmentation method*
+```bash
+python sources/initial_camera_calibration.py
+```
 
-Crack measurement:
+The [calibration script](sources/initial_camera_calibration.py) detects a 9 × 6 grid of inner corners, refines their positions and estimates the camera matrix and lens distortion. It saves the parameters under `camera_data2/`.
 
-In order to calibrate our camera, we use a checkboard pattern. The first step is to capture multiple images at different orientation. In our case, we take 20 pictures by keeping fix on a table.We collect 9 point and pixel central point and find their real real-world correspondence.Once we provide a couple of world points and their pixel correspondence, we can then find the mapping of our camera image plane to the world image plane, which enables us to calculate the size of the image in cm.
+On the supplied checkerboard photos, **9 of 14 views** had a complete grid at the common 1280 × 720 resolution. The fit produced **0.824 px RMS reprojection error** with OpenCV 4.11. This describes the fit to the calibration images. It does not measure crack-area accuracy.
 
+**Physical area requires a known scale.** For a rectified, planar crop with a verified uniform scale, supply `--mm-per-pixel`. The report then includes `area_mm2 = area_px2 × scale²`. Camera intrinsics alone cannot supply this scale for an arbitrary road image. The bundled crops therefore default to pixel units.
 
-![](https://github.com/bafatah/Crack-detection-OpenCV/blob/main/example/Picture7.png)
+## Original research
 
+The project began in **December 2021** and explored three stages of pavement inspection.
 
-*Crack measurement*
+- **Localization** used [YOLOv5](sources/yolov5/) to identify candidate road defects. See the [original detection examples](example/Picture0.png).
+- **Segmentation** used classical image processing to isolate crack contours. The [original overlays](result/) and [method illustration](example/Picture3.png) are preserved.
+- **Perspective geometry** explored mapping image points to a physical plane using [camera pose](sources/initial_perspective_calibration.py) and [coordinate projection](sources/camera_realworldxyz.py).
 
-
-NB: You should use your own folder named result where the detected images will be saved.
+The runnable demo starts with cropped images. The archived detector and perspective experiments depend on additional modules and scene-specific reference points. The YOLOv5 code retains its [upstream licence](sources/yolov5/LICENSE).
